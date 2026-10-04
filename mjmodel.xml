@@ -1,0 +1,41 @@
+<mujoco model="vibro-walker">
+  <compiler angle="radian"/>
+
+  <option timestep="0.0005"/>
+
+  <default>
+    <geom solref="0.004" solimp="0.95 0.99"/>
+  </default>
+
+  <worldbody>
+    <geom size="5 5 0.1" type="plane" friction="0.5" rgba="0.85 0.85 0.85 1"/>
+    <light pos="0 0 3"/>
+    <body name="robot" pos="0 0 0.045">
+      <joint type="free"/>
+      <geom name="torso" size="0.04 0.04 0.01" type="box" rgba="0.2 0.6 0.3 1" density="900"/>
+      <body name="leg_fl" pos="0.032 0.032 -0.01">
+        <joint name="j_fl" type="slide" range="-0.008 0.008" damping="0.05"/>
+        <geom size="0.004 0.0134629" pos="-0.005 0 -0.0125" quat="0.981956 0 0.189108 0" type="capsule" rgba="0.1 0.1 0.1 1" density="600"/>
+      </body>
+      <body name="leg_fr" pos="0.032 -0.032 -0.01">
+        <joint name="j_fr" type="slide" range="-0.008 0.008" damping="0.05"/>
+        <geom size="0.004 0.0134629" pos="-0.005 0 -0.0125" quat="0.981956 0 0.189108 0" type="capsule" rgba="0.1 0.1 0.1 1" density="600"/>
+      </body>
+      <body name="leg_bl" pos="-0.032 0.032 -0.01">
+        <joint name="j_bl" type="slide" range="-0.008 0.008" damping="0.05"/>
+        <geom size="0.004 0.0134629" pos="-0.005 0 -0.0125" quat="0.981956 0 0.189108 0" type="capsule" rgba="0.1 0.1 0.1 1" density="600"/>
+      </body>
+      <body name="leg_br" pos="-0.032 -0.032 -0.01">
+        <joint name="j_br" type="slide" range="-0.008 0.008" damping="0.05"/>
+        <geom size="0.004 0.0134629" pos="-0.005 0 -0.0125" quat="0.981956 0 0.189108 0" type="capsule" rgba="0.1 0.1 0.1 1" density="600"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <general name="a_fl" joint="j_fl" ctrlrange="-0.008 0.008" biastype="affine" gainprm="60" biasprm="0 -60"/>
+    <general name="a_fr" joint="j_fr" ctrlrange="-0.008 0.008" biastype="affine" gainprm="60" biasprm="0 -60"/>
+    <general name="a_bl" joint="j_bl" ctrlrange="-0.008 0.008" biastype="affine" gainprm="60" biasprm="0 -60"/>
+    <general name="a_br" joint="j_br" ctrlrange="-0.008 0.008" biastype="affine" gainprm="60" biasprm="0 -60"/>
+  </actuator>
+</mujoco>
