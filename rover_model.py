@@ -39,7 +39,8 @@ def _rover(tag, x0, z0, color, rod=None):
     if rod is not None:
         rodstr = (
             f'<geom name="rod" type="capsule" fromto="0 0 0  {-rod} 0 0" '
-            f'size="0.006" density="200" rgba="0.85 0.55 0.20 1"/>'
+            f'size="0.006" density="200" contype="0" conaffinity="0" '
+            f'rgba="0.85 0.55 0.20 1"/>'
             f'<site name="rodend" pos="{-rod} 0 0" size="0.005" rgba="1 0 0 1"/>')
     return (
         f'<body name="rover_{tag}" pos="{x0} 0 {z0}"><freejoint/>'

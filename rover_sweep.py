@@ -74,7 +74,9 @@ def run(C, seed=0):
 
     if seed:
         rng = np.random.default_rng(seed)
-        d.qpos[0] += rng.uniform(-0.01, 0.01)
+        dx = rng.uniform(-0.01, 0.01)
+        d.qpos[0]  += dx
+        d.qpos[11] += dx
 
     while d.time < SETTLE:
         mujoco.mj_step(m, d)
