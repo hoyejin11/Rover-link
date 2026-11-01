@@ -29,12 +29,12 @@ pip install -r requirements.txt
 
 | 구분 | 파일 | 논문 |
 |---|---|---|
-| 로버·지형 모델 | `rover_model.py`, `rover_dyn.py`, `terrain_random.py` | 3.1, 3.2 |
+| 로버·지형 모델 | `rover_model.py`, `rover_dyn.py`, `terrain_random.py`, `terrain_random_sine.py` | 3.1, 3.2 |
 | 강화학습 환경 | `lunar_env.py` | 3.3 |
 | 로버 한 대 시뮬레이터 | `single_sim.py` | 4.6 |
 | 이론 계산 (numpy) | `barrier.py` | 2.1, 2.2 |
 | 고정 C 전수 탐색, 중력 비교 | `rover_sweep.py`, `verify_fixed.py` | 4.1 |
-| 스펙트럼과 파장 추정기 | `spectral.py`, `imu_spectrum.py`, `estimator.py` | 4.2 |
+| 스펙트럼과 파장 추정기, 응답 곡선 | `spectral.py`, `imu_spectrum.py`, `estimator.py`, `response_curve.py` | 4.2 |
 | PPO 학습, 모방 초기화 | `train_ppo.py`, `bc_warmstart.py` | 3.3 |
 | 평가 (기준선·oracle 포함) | `eval_policy.py`, `unstick.py` | 4.3 |
 | 장벽 지도 분석 | `fbm_potential.py` | 4.4 |
