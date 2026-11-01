@@ -53,14 +53,19 @@ FLINK_REF = 40.0
 RATE_REF = 0.04
 
 
-def _wheels(tag):
+MU_DEFAULT = 1.2   # 바퀴-지형 쿨롱 마찰. 고정 C 모델(_v3)과 같은 값.
+                   # 레골리스는 보통 더 낮게 잡는다 (0.5~0.8, 출처 필요).
+                   # μN/(τ/r) 가 g 와 무관하므로 μ 는 중력과 독립인 축이다.
+
+
+def _wheels(tag, mu=MU_DEFAULT):
     s = ""
     for i, (sx, sy) in enumerate([(1, 1), (1, -1), (-1, 1), (-1, -1)]):
         n = f"{tag}{i}"
         s += (f'<body name="w_{n}" pos="{sx*R.WX} {sy*R.WY} {-R.BH/2}">'
               f'<joint name="jw_{n}" type="hinge" axis="0 1 0" damping="0.01"/>'
               f'<geom type="cylinder" size="{R.WR} {R.WW}" quat="0.7071 0.7071 0 0" '
-              f'density="700" friction="1.2 0.01 0.001" rgba="0.15 0.15 0.15 1"/>'
+              f'density="700" friction="{mu} 0.01 0.001" rgba="0.15 0.15 0.15 1"/>'
               f'</body>')
     return s
 
@@ -73,17 +78,17 @@ def _motors(tag, gear):
 
 def build_xml_dyn(C0, amp, flat=False, gear=R.GEAR, g=9.81,
                   cmin=C_MIN_DEFAULT, cmax=C_MAX_DEFAULT,
-                  kp=KP_DEFAULT, kv=KV_DEFAULT, flink=None):
+                  kp=KP_DEFAULT, kv=KV_DEFAULT, flink=None, mu=MU_DEFAULT):
     if flink is None:
         flink = FLINK_REF * g / 9.81
     if flat:
-        asset, terr = "", '<geom type="plane" size="20 20 0.1"/>'
+        asset, terr = "", f'<geom type="plane" size="20 20 0.1" friction="{mu} 0.01 0.001"/>'
         z0 = R.WR + R.BH/2 + 0.001
     else:
         asset = (f'<asset><hfield name="terr" nrow="{R.HF_NY}" ncol="{R.HF_NX}" '
                  f'size="{R.HF_LX} {R.HF_LY} {amp} 0.05"/></asset>')
         terr = ('<geom type="hfield" hfield="terr" pos="0 0 0" '
-                'rgba="0.55 0.54 0.52 1" friction="1.2 0.01 0.001"/>')
+                f'rgba="0.55 0.54 0.52 1" friction="{mu} 0.01 0.001"/>')
         z0 = amp + R.WR + R.BH/2 + 0.001
 
     rail = cmax + 0.02   # 레일은 B 가 갈 수 있는 끝보다 조금 길게
@@ -97,13 +102,13 @@ def build_xml_dyn(C0, amp, flat=False, gear=R.GEAR, g=9.81,
       <site name="hub_A" pos="0 0 0" size="0.005"/>
       <geom name="rail" type="capsule" fromto="0 0 0  {rail} 0 0" size="0.006"
             density="{ROD_DENSITY}" contype="0" conaffinity="0" rgba="0.85 0.55 0.20 1"/>
-      {_wheels("A")}
+      {_wheels("A", mu)}
       <body name="rover_B" pos="0 0 0">
         <joint name="link" type="slide" axis="1 0 0" range="{cmin} {cmax}"
                damping="2.0" armature="0.005"/>
         <geom type="box" size="{R.BL/2} {R.BW/2} {R.BH/2}" density="500" rgba="0.25 0.45 0.80 1"/>
         <site name="hub_B" pos="0 0 0" size="0.005"/>
-        {_wheels("B")}
+        {_wheels("B", mu)}
       </body>
     </body>"""
 
@@ -155,12 +160,14 @@ class Rig:
         self.C0, self.cmin, self.cmax = C0, cmin, cmax
         self.M = float(m.body_subtreemass[self.bid_A])   # 쌍 전체 질량 [kg]
         self.flink = float(m.actuator_forcerange[self.act_link][1])  # 링크 힘 한계 [N]
+        wg = [g_ for g_ in range(m.ngeom) if m.geom_bodyid[g_] in self.wheel_bids]
+        self.mu = float(m.geom_friction[wg[0]][0])                     # 바퀴 마찰
 
 
 def make_dyn(C0=0.26, lam=0.20, amp=0.05, modes=None, hf_row=None, hf_amp=None,
              flat=False, gear=None, g=9.81,
              cmin=C_MIN_DEFAULT, cmax=C_MAX_DEFAULT,
-             kp=KP_DEFAULT, kv=KV_DEFAULT, flink=None):
+             kp=KP_DEFAULT, kv=KV_DEFAULT, flink=None, mu=MU_DEFAULT):
     """
     지형을 주는 방법 세 가지 (위에서부터 우선):
       hf_row  : 0~1 로 정규화된 heightfield 한 행 + hf_amp [m]  (FBM 등 임의 지형)
@@ -184,7 +191,7 @@ def make_dyn(C0=0.26, lam=0.20, amp=0.05, modes=None, hf_row=None, hf_amp=None,
         row = R.terrain_row(modes)
 
     m = mujoco.MjModel.from_xml_string(
-        build_xml_dyn(C0, elev, flat, gear, g, cmin, cmax, kp, kv, flink))
+        build_xml_dyn(C0, elev, flat, gear, g, cmin, cmax, kp, kv, flink, mu))
     if not flat:
         if row.size != R.HF_NX:
             raise ValueError(f"hf_row 길이가 {row.size} 인데 HF_NX={R.HF_NX} 이어야 합니다")

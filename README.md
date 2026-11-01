@@ -1,127 +1,92 @@
 # luna-link
 
-**저중력 험지에서 강체 링크로 연결된 로버 쌍의 이동성 연구**
+**가변 링크로 연결된 소형 로봇의 월면 탐사: IMU 스펙트럼 지각과 강화학습 기반 적응**
+*Small Robots Connected by a Variable-Length Link for Lunar Surface Exploration: IMU Spectral Perception and Reinforcement Learning-Based Adaptation*
 
-연결 길이 $C$가 험지 통과를 어떻게 결정하는지 규명하고, 이를 지형 정보 없이
-적응시키는 강화학습 정책을 학습시킨다.
+호예진 (건국대학교 물리학과)
 
----
+두 소형 로버를 강체 링크로 잇고 링크 길이 C를 주행 중 바꾸어, 구동 토크를 키우지 않고 기하만으로 험지 통과성을 높이는 연구의 MuJoCo 시뮬레이션, 강화학습, 분석 코드입니다. 2026년 공군사관학교·KAIST 미래 항공우주 학술대회(우주 분과)에 발표 원고로 제출되었습니다.
 
-## 연구 질문
+## 핵심 결과
 
-1. 두 로버를 잇는 연결 길이가 험지 통과 여부를 결정하는가?
-2. 그 조건은 저중력(달·화성)에서 어떻게 바뀌는가?
-3. 지형 정보 없이 고유수용감각만으로 $C$를 실시간 적응시킬 수 있는가?
+- 네 축 강체 받침 모형은 사인 지형에서 정지 길이가 C/λ = n/2(λ/2 간격)에 선다고 예측하며, 고정 C 전수 탐색 462회에서 확인되었다. 점질량 모형의 예측(C/λ = 1/2 + n에서 통과)은 위치를 틀린다.
+- 무차원 토크 Π = 8τ/(Mgr)를 고정하면 지구·화성·달 중력에서 통과·정지 판정이 15/15 일치한다.
+- IMU 피치를 거리 축에서 푸리에 변환해 λ를 읽고 C를 고르는 추정기는 단일 사인에서는 작동하지만, 여러 파장이 겹친 FBM 지형에서는 실패한다.
+- 같은 IMU 정보로 C를 고르는 PPO 정책은 처음 보는 1D·2D 지형 각 50개에서 최선의 고정 길이를 54 cm, 59 cm 앞서고, 정지의 96%를 스스로 벗어난다.
+- 탈출이 통하는 근거는 C/λ 법칙이다. 정지 길이가 λ/2 간격이므로 C를 약 λ/4 바꾸면 통과 대역에 닿고, 실측 탈출 거리(6.4 cm)는 최장 파장의 1/4과 맞는다.
 
-## 배경
-
-- 행성 탐사는 발사 질량과 고장 강건성 때문에 **소형 로버 다수 투입**으로 간다
-  (SLIM LEV, NASA CADRE).
-- 그러나 소형화는 지형 요철을 로버 크기 스케일로 만들어 **이동성이 병목**이 된다.
-- **물리적 연결**은 개체를 키우지 않고 이 병목을 푸는 해법이며,
-  NASA JPL **DuAxel**이 바퀴 로버 2대를 연결한 실존 탐사 아키텍처다.
-- 선행 연구(Hu et al., arXiv:2409.11709)는 연결 길이가 집단 이동성을 좌우함을
-  보였으나, 지구 중력·고정 길이에 머물렀다.
-
----
-
-## 주요 결과
-
-### 1. 통과/갇힘의 주기적 전환
-
-지형 주기 $\lambda$에 대한 연결 길이 비 $C/\lambda$에 따라 통과와 갇힘이
-이분법적으로 갈린다. 속도 차이는 200배 이상(0.02 vs 11.8 cm/s).
-
-| $C/\lambda$ | 1.0 | 1.3 | 1.5 | 1.7 | 2.0 | 2.2 |
-|---|---|---|---|---|---|---|
-| 결과 | 갇힘 | 통과 | 갇힘 | 통과 | 갇힘 | 통과 |
-
-### 2. 에너지 장벽 이론
-
-두 로버의 퍼텐셜을 합치면 닫힌 형태가 나온다 ($x_B = x_A + C$):
+## 환경
 
 ```
-E(x) = 2mgA [ 1 + cos(πC/λ) · sin(2πx/λ + πC/λ) ]
+python -m venv venv
+venv\Scripts\activate          # Windows  (macOS/Linux: source venv/bin/activate)
+pip install -r requirements.txt
 ```
 
-따라서 넘어야 할 장벽 높이는
+렌더링이 들어간 스크립트(`make_sim_figs.py`, `make_flow_figs.py`, `make_split_figs.py`, `view_policy.py`)는 리눅스에서 `MUJOCO_GL=egl`, 윈도우·맥에서 `glfw`를 자동으로 고릅니다.
 
-```
-ΔE = 4mgA · |cos(πC/λ)|
-```
+## 파일 구성
 
-**연결 길이가 지형의 에너지 장벽을 직접 조절한다.** $C/\lambda$가 정수면
-두 로버가 지형상 같은 자리에 놓여 장벽이 최대가 되고, 실험의 1.0·2.0 갇힘과
-일치한다.
-
-### 3. 바퀴 동조 — 점질량 모델의 한계
-
-$C/\lambda = 1.5$는 위 식으로 장벽이 0인데도 갇힌다. 접촉점을 4개(앞뒤 바퀴
-간격 $d$)로 보면 $(C \pm d)/\lambda$가 **동시에** 정수에 걸려, 8개 바퀴가 두
-위상 그룹으로 뭉치기 때문이다. 측정된 접지 바퀴 경사 표준편차가 이를 뒷받침한다.
-
-| $C$ | 경사 표준편차 | 결과 |
+| 구분 | 파일 | 논문 |
 |---|---|---|
-| 26cm | 22.7° | 통과 |
-| **30cm** | **1.1°** | **갇힘** |
-| 34cm | 22.3° | 통과 |
+| 로버·지형 모델 | `rover_model.py`, `rover_dyn.py`, `terrain_random.py` | 3.1, 3.2 |
+| 강화학습 환경 | `lunar_env.py` | 3.3 |
+| 로버 한 대 시뮬레이터 | `single_sim.py` | 4.6 |
+| 이론 계산 (numpy) | `barrier.py` | 2.1, 2.2 |
+| 고정 C 전수 탐색, 중력 비교 | `rover_sweep.py`, `verify_fixed.py` | 4.1 |
+| 스펙트럼과 파장 추정기 | `spectral.py`, `imu_spectrum.py`, `estimator.py` | 4.2 |
+| PPO 학습, 모방 초기화 | `train_ppo.py`, `bc_warmstart.py` | 3.3 |
+| 평가 (기준선·oracle 포함) | `eval_policy.py`, `unstick.py` | 4.3 |
+| 장벽 지도 분석 | `fbm_potential.py` | 4.4 |
+| 정지 진단 | `stall_oracle.py` | 4.5 |
+| 로버 한 대 비교, 옆 이탈 | `single_rover.py`, `pair_lateral.py` | 4.6 |
+| 그림 | `make_paper_figs.py`, `make_sim_figs.py`, `make_flow_figs.py`, `make_split_figs.py`, `make_pointmass_fig.py`, `make_table_figs.py`, `sim_traces.py` | 그림 1~9, 표 3~4 |
+| 시각화 | `view_policy.py` | |
+| 학습된 정책 | `models/ppo_stall4_best.zip` (최종), `models/ppo_spec_best.zip` (3차) | |
+| 결과 CSV | `results/` | |
 
-### 4. 중력 스케일링 법칙
-
-무차원 구동력 $\Pi = 8\tau / (r_w M g)$를 세 중력에서 동일하게 맞추면
-(기어비를 중력에 비례), **통과/갇힘 지점이 정확히 같은 $C/\lambda$에 나타난다.**
-
-즉 통과 조건은 기하($C/\lambda$, $d/\lambda$)가 결정하고 중력은 $\Pi$를
-통해서만 들어온다. **지구에서 찾은 설계 규칙을 달·화성에 이식할 수 있다.**
-
-반대로 구동력을 맞추지 않으면(지구용 모터를 그대로 달에 가져가면) 갇힘이
-전부 사라진다 — 과설계(over-powered)라는 뜻이며, 모터를 줄여 발사 질량을
-절감할 여지를 시사한다.
-
----
-
-## 파일 구조
+## 재현 순서
 
 ```
-rover_model.py    모델 정의 (로버 사양, 사인파 지형, 강체 링크) — 공용 모듈
-rover_sweep.py    C 스윕 → results/*.csv
-rover_view.py     뷰어로 관찰 (위상·속도 실시간 출력)
-wheel_diag.py     갇힘 진단 (바퀴별 위상·경사·접촉력)
+# 1. 사인 지형 고정 C 전수 탐색과 중력 비교 (4.1)
+python rover_sweep.py
+python rover_sweep.py --g 3.72
+python rover_sweep.py --g 1.62
 
-results/          스윕 결과 CSV
-archive/          진동 보행 로봇 시절 코드 (플랫폼 변경으로 폐기)
+# 2. 파장 추정기 (4.2)
+python estimator.py --sine
+python estimator.py --fbm
+
+# 3. 학습 (3.3; 단계별 명령은 train_ppo.py 머리말 참고)
+python train_ppo.py --steps 2000000 --mix 0.3 --ent 0.005 --spec --tag spec
+python bc_warmstart.py models/ppo_stall2_best.zip --out models/ppo_stall2_bc.zip
+python train_ppo.py --resume models/ppo_stall2_bc.zip --steps 600000 --mix 0.3 --ent 0.01 --spec --stall_pen 0.3 --stall_move_bonus 0.3 --stall_obs --act_margin 2.0 --T 25 --tag stall4
+
+# 4. 평가 (4.3)
+python eval_policy.py models/ppo_stall4_best.zip --C0 32 --seeds 7000:7050
+python eval_policy.py models/ppo_stall4_best.zip --C0 32 --seeds 3000:3050 --terrain fbm2d
+
+# 5. 정지 진단 (4.5), 로버 한 대 비교 (4.6)
+python stall_oracle.py models/ppo_stall4_best.zip --seeds 3000:3050 --T 60
+python single_rover.py --terrain fbm2d --seeds 3000:3050 --C0 32 --T 60 --steer 3
+python pair_lateral.py --seeds 3000:3050 --T 60
+
+# 6. 그림
+python make_paper_figs.py
+python sim_traces.py --seeds 3016,3000 --T 60
+python make_sim_figs.py
+python make_flow_figs.py
+python make_split_figs.py
+python make_pointmass_fig.py
+python make_table_figs.py
 ```
 
-### 실행
+지형 seed는 학습 0~999, 모델 선택 2000~2019, 학습 설정 비교 2000~2049, 시험 1D 7000~7049, 2D 3000~3049, 마찰 비교 7000~7024입니다.
 
-```bash
-python rover_sweep.py --seeds 5                      # 지구
-python rover_sweep.py --g 1.62 --gear 0.0079 --seeds 5   # 달 (Π 일치)
-python rover_sweep.py --g 3.72 --gear 0.0182 --seeds 5   # 화성 (Π 일치)
+## 한계
 
-python rover_view.py 0.26     # 통과하는 경우
-python rover_view.py 0.30     # 갇히는 경우
-python wheel_diag.py          # 바퀴별 진단
-```
+시뮬레이션 전용(실기 검증 없음), 강체 지형(침하·슬립 없음), 정토크 모터, 잡음 없는 IMU, 학습 설정별 학습 1회. 실물 검증은 진행 중입니다. 자세한 내용은 논문 6절을 보세요.
 
----
+## AI 사용
 
-## 설계 이력
-
-초기에는 선행 연구를 따라 **진동 보행 로봇**으로 구현했으나, 평지에서 완전
-대칭인 로봇이 한 방향으로 가속하는 비물리적 결과(접촉 적분의 에너지 생성)가
-반복되어 폐기했다. 대신 **휠 로버**로 전환했고, 이는 DuAxel과 직결되어 행성
-탐사 응용에 더 적합했다. 지형도 반구 바위밭에서 **사인파 heightfield**로
-바꾸어, 에너지 랜드스케이프를 해석적으로 다룰 수 있게 되었다.
-
-폐기된 코드는 `archive/`에 연구 기록으로 보존한다.
-
----
-
-## 다음 단계
-
-- [ ] 주행 중 $C$를 조절하는 가변 링크 구현
-- [ ] 고유수용감각 기반 RL 정책 학습 (PPO, 증분 제어)
-- [ ] 학습된 정책이 물리적 최적점을 재발견하는지 검증
-- [ ] $\lambda$가 변하는 지형에서 실시간 적응 시연
-- [ ] 다중 모드 지형에서 $C$ 제어의 유효 한계 측정
+코드 작성, 일부 평가 실행과 그림 생성에 생성형 AI(Claude, Gemini)를 보조적으로 사용했습니다. 연구 설계와 결과 해석은 저자가 했고, 모든 수치는 저자가 코드와 결과 파일로 확인했습니다.

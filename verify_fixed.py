@@ -28,6 +28,8 @@ p.add_argument("--cmax",  type=float, default=0.44)
 p.add_argument("--cstep", type=float, default=0.02)
 p.add_argument("--T",     type=float, default=25.0)
 p.add_argument("--jobs",  type=int,   default=2)
+p.add_argument("--mu",    type=float, default=None,
+               help="바퀴-지형 마찰. 생략 시 1.2 (_v3 와 동일). 레골리스 조건은 0.6 정도")
 p.add_argument("--ref",   type=str,   default=None,
                help="비교할 고정 C 결과 CSV. 생략 시 results/rover_g{G}_lam{LAM}_v3.csv")
 a = p.parse_args()
@@ -41,7 +43,8 @@ SETTLE    = 1.0
 
 def run(C):
     """고정 C 1점. rover_sweep.run 과 같은 양을 돌려준다."""
-    m, d, rig = D.make_dyn(C, modes=MODES, gear=GEAR, g=a.g)
+    m, d, rig = D.make_dyn(C, modes=MODES, gear=GEAR, g=a.g,
+                           mu=a.mu if a.mu is not None else D.MU_DEFAULT)
     D.set_target_C(d, rig, C)
 
     while d.time < SETTLE:
@@ -101,9 +104,14 @@ if __name__ == "__main__":
     ref_fn = a.ref or f"results/rover_g{a.g:.2f}_lam{a.lam*100:.0f}_v3.csv"
     ref = load_ref(ref_fn)
 
-    _, _, rig0 = D.make_dyn(0.26, modes=MODES, gear=GEAR, g=a.g)
+    _, _, rig0 = D.make_dyn(0.26, modes=MODES, gear=GEAR, g=a.g,
+                            mu=a.mu if a.mu is not None else D.MU_DEFAULT)
     pi, th = D.pi_number(rig0, GEAR, a.g)
-    print(f"g={a.g}  gear={GEAR:.4f}  T={T_SIM:.0f}s  stuck_eps={STUCK_EPS*1000:.2f}mm")
+    # 마찰 한계 / 모터 한계 (바퀴 하나, 4바퀴 접지 가정). 1 보다 작으면 마찰 제한 체제
+    fr = rig0.mu * (rig0.M * a.g / 4) / (GEAR / R.WR)
+    print(f"g={a.g}  gear={GEAR:.4f}  T={T_SIM:.0f}s  stuck_eps={STUCK_EPS*1000:.2f}mm  "
+          f"mu={rig0.mu}  (마찰한계/모터한계 = {fr:.2f}, "
+          f"{'마찰 제한' if fr < 1 else '모터 제한'} 체제)")
     print(f"Pi={pi:.4f}  theta_max={th:.2f}deg   참조: {ref_fn}"
           f"{'' if ref else '  (없음 — 비교 생략)'}")
     print(f"\n{'C[cm]':>6} {'C/lam':>6} | {'v_new':>8} {'stuck':>6} {'상태':>5} "
@@ -113,12 +121,13 @@ if __name__ == "__main__":
     t_start = time.time()
     rows, agree, total = [], 0, 0
 
+    # imap 은 순서를 지키면서 끝나는 대로 돌려주므로 한 줄씩 바로 찍힌다
     if a.jobs > 1:
         from multiprocessing import Pool
-        with Pool(a.jobs) as pool:
-            results = pool.map(run, Cs)
+        pool = Pool(a.jobs)
+        results = pool.imap(run, Cs)
     else:
-        results = [run(C) for C in Cs]
+        results = (run(C) for C in Cs)
 
     for r in results:
         k = round(r["C_cm"])
@@ -137,15 +146,18 @@ if __name__ == "__main__":
               f"{r['C_err_max_mm']:7.2f} {r['link_N_max']:7.1f} {r['n_contact']:5.2f}{mark}")
         rows.append(r)
 
+    if a.jobs > 1:
+        pool.close(); pool.join()
     print("-" * 96)
     if total:
         print(f"상태 일치: {agree}/{total}")
     print(f"C 추종 오차 최대: {max(r['C_err_max_mm'] for r in rows):.2f} mm")
-    print(f"링크 힘 최대:     {max(r['link_N_max'] for r in rows):.1f} N  (한계 150 N)")
+    print(f"링크 힘 최대:     {max(r['link_N_max'] for r in rows):.1f} N  (한계 {rig0.flink:.1f} N)")
     print(f"걸린 시간: {time.time()-t_start:.0f}s")
 
     os.makedirs("results", exist_ok=True)
-    fn = f"results/verify_dyn_g{a.g:.2f}_lam{a.lam*100:.0f}.csv"
+    mutag = f"_mu{a.mu:.2f}" if a.mu is not None else ""
+    fn = f"results/verify_dyn_g{a.g:.2f}_lam{a.lam*100:.0f}{mutag}.csv"
     with open(fn, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
         w.writeheader(); w.writerows(rows)
