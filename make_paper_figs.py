@@ -66,7 +66,7 @@ def fig1():
     xs = np.linspace(0, 2 * LAM, 401)
     paths = {25: com_path(0.25, xs), 18: com_path(0.18, xs)}
     single = single_path(xs)
-    for col, (C, color, tag) in enumerate([(25, ORANGE, "(a) C = 25 cm = λ : 네 바퀴가 같은 위상"), (18, BLUE, r"(b) C = 18 cm $\approx$ 0.72λ : 위상이 흩어짐")]):
+    for col, (C, color, tag) in enumerate([(25, ORANGE, "(a) C = 25 cm = λ : 네 바퀴축이 같은 위상"), (18, BLUE, r"(b) C = 18 cm $\approx$ 0.72λ : 위상이 흩어짐")]):
         ax = fig.add_subplot(gtop[0, col])
         hc = paths[C]; g = -np.gradient(hc, xs); x0 = xs[np.argmax(g)]
         axes_x, hh, hcom, (i, j) = support(x0, C / 100)

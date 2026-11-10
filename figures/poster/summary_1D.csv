@@ -1,0 +1,2 @@
+label,n_seed,best_fixed_C,mean_fixed,mean_oracle,mean_policy,policy_minus_fixed,policy_minus_oracle,win_vs_fixed,win_vs_oracle,recovery_aggregate_pct,recovery_seed_median_pct,recovery_seed_n_valid
+1D,50,42 cm,74.98618847498018,137.36565514399862,128.83329171639178,53.8471032414116,-8.532363427606839,36,19,86.32183972832114,92.60105233990365,40
