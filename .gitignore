@@ -1,15 +1,14 @@
-# 가상환경, 캐시
+# 가?�환�? 캐시
 venv/
 __pycache__/
 *.pyc
 
-# 학습 중간 산출물 (용량 큼). 최종 모델 두 개만 올린다
-models/*
+# ?�습 중간 ?�출�?(?�량 ??. 최종 모델 ??개만 ?�린??models/*
 !models/ppo_stall4_best.zip
 !models/ppo_spec_best.zip
 logs/
 
-# 영상, 원고, 임시 파일
+# ?�상, ?�고, ?�시 ?�일
 *.mp4
 *.gif
 *.pdf
@@ -26,10 +25,9 @@ results/old/
 results/traces/
 figures/old/
 
-# 원고와 무관한 개인 스크립트
+# ?�고?� 무�???개인 ?�크립트
 brake_pdf.py
 portfolio_pdf.py
 
 results/rollout_*.csv
-results/*_T60.csv
 __pycache__/
