@@ -29,3 +29,7 @@ figures/old/
 # 원고와 무관한 개인 스크립트
 brake_pdf.py
 portfolio_pdf.py
+
+results/rollout_*.csv
+results/*_T60.csv
+__pycache__/
