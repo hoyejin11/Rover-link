@@ -15,8 +15,9 @@
   탈출       : 구간이 에피소드 끝 전에 끝나고, 끝난 뒤 3 s 안에 x_pair 가 2 cm 이상 전진
   미해결     : 구간이 에피소드 끝까지 이어짐
   C_onset    : 구간 시작 시점의 실제 링크 길이,  C_escape: 구간 끝 시점의 실제 링크 길이
-  |ΔC_net|   : |C_escape − C_onset|,   경로 길이: 구간 내 Σ|ΔC_target|
-  쓸기 횟수  : 구간 내 C_target 이 1 cm 이상 되돌아온 횟수 + 1 (1 cm 이상 움직였다면), 거의 안 움직였으면 0
+  |ΔC_net|   : |C_escape − C_onset|,   경로 길이: 구간 내 Σ|ΔC_actual|
+  쓸기 횟수  : 구간 내 실제 C 가 1 cm 이상 되돌아온 횟수 + 1 (1 cm 이상 움직였다면), 거의 안 움직였으면 0
+               (목표 C 가 아니라 실제 C 로 센다. 목표 C 는 포화 출력으로 18↔44 를 튀어 잡음이 많다)
 """
 import argparse, os
 import numpy as np
@@ -43,7 +44,7 @@ HYST = 1.0           # cm, 쓸기 방향 전환으로 인정하는 최소 되돌
 
 
 def count_legs(c):
-    """목표 C 시계열에서 쓸기 횟수: 1 cm 이상 되돌아올 때만 방향 전환으로 센다 (잡음 무시)."""
+    """실제 C 시계열에서 쓸기 횟수: 1 cm 이상 되돌아올 때만 방향 전환으로 센다 (잡음 무시)."""
     if len(c) < 2 or np.ptp(c) < HYST:
         return 0
     legs, direction, ext = 1, 0, c[0]
@@ -79,12 +80,12 @@ def stall_events(g):
                 escaped = (xp[j:k].max() - xp[j]) >= ESC_ADV if k > j else False
             else:
                 escaped = False
-            legs = count_legs(ct[i:j + 1])
+            legs = count_legs(ca[i:j + 1])            # 실제 C 기준 (목표 C 는 포화 출력으로 튀어 잡음이 많음)
             events.append(dict(
                 mode=g["mode"].iloc[0], seed=int(g["seed"].iloc[0]),
                 t_on=t[i], t_off=t[j], dur=t[j] - t[i],
                 C_onset=ca[i], C_escape=ca[j], dC_net=ca[j] - ca[i], absdC=abs(ca[j] - ca[i]),
-                path=float(np.abs(np.diff(ct[i:j + 1])).sum()),
+                path=float(np.abs(np.diff(ca[i:j + 1])).sum()),
                 legs=legs, escaped=bool(escaped), unresolved=not ended,
             ))
         i = j + 1
@@ -174,7 +175,7 @@ def main():
         if src is not None:
             t0, t1 = max(0, e.t_on - 3), min(src.t.max(), e.t_off + 4)
             g = src[(src.t >= t0) & (src.t <= t1)]
-            fig, ax1 = plt.subplots(figsize=(8.5, 3.6))
+            fig, ax1 = plt.subplots(figsize=(8.5, 4.0))
             ax1.plot(g.t, g.x_pair - g.x_pair.iloc[0], color=INK, lw=2, label="쌍의 전진 위치 [cm]")
             ax1.set_xlabel("시간 [s]"); ax1.set_ylabel("전진 [cm]")
             ax1.axvspan(e.t_on, e.t_off, color=ORANGE, alpha=0.12, label="정지 구간")
@@ -186,10 +187,10 @@ def main():
                          xy=(e.t_off, e.C_escape), xytext=(e.t_off + 0.3, e.C_escape + 3), fontsize=9,
                          arrowprops=dict(arrowstyle="->", color=INK))
             h1, l1 = ax1.get_legend_handles_labels(); h2, l2 = ax2.get_legend_handles_labels()
-            ax1.legend(h1 + h2, l1 + l2, fontsize=9, loc="upper left")
+            fig.legend(h1 + h2, l1 + l2, fontsize=9, loc="lower center", ncol=4, frameon=False)
             ax1.set_title(f"정지 → 탈출 예시 ({e['mode'].upper()} seed {e.seed})")
             ax1.grid(alpha=0.3)
-            fig.tight_layout(); fig.savefig(os.path.join(a.out, "fig_escape_example.png"), facecolor="white")
+            fig.tight_layout(rect=(0, 0.08, 1, 1)); fig.savefig(os.path.join(a.out, "fig_escape_example.png"), facecolor="white")
     print("saved to", a.out)
 
 
