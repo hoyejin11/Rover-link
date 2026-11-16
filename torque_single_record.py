@@ -39,6 +39,7 @@ p.add_argument("--mult", type=float, nargs="+", default=[1.0, 2.0], help="토크
 p.add_argument("--T", type=float, default=15.0)
 p.add_argument("--boost", action="store_true", help="기본 토크로 출발, 걸린 뒤에 토크를 배수만큼 올림")
 p.add_argument("--stall-sec", type=float, default=2.0, help="--boost: 1 cm 전진 없이 이만큼 지나면 걸린 것으로 봄")
+p.add_argument("--flip-deg", type=float, default=60.0, help="이 기울기를 넘으면 뒤집힘으로 보고 멈춤. 영상에서 넘어가는 모습까지 보려면 170")
 p.add_argument("--scan", action="store_true", help="영상 없이 지형별 주행 거리만 출력")
 p.add_argument("--speed", type=float, default=3.0, help="재생 배속")
 p.add_argument("--fps", type=int, default=30)
@@ -55,7 +56,7 @@ def make_sim(seed, k):
     R.GEAR = GEAR0 * (1.0 if a.boost else k)
     try:
         return S.SingleSim(terrain=a.terrain, seed=seed, rms=a.rms, lam0=a.lam0, lam=a.lam, amp=a.amp,
-                           mu=a.mu, T=a.T)
+                           mu=a.mu, T=a.T, flip_deg=a.flip_deg)
     finally:
         R.GEAR = GEAR0
 
@@ -160,7 +161,7 @@ def overlay(img, pn):
         head = f"torque x{k:g}  ({tau0 * k:.3f} N·m)"
     lines = [head,
              f"t = {sim.t:5.1f} s    x = {sim.dist_cm:6.1f} cm",
-             f"wheel {wheel_speed(sim):5.1f} cm/s"]
+             f"wheel {wheel_speed(sim):5.1f} cm/s   tilt {sim.tilt:3.0f} deg"]
     dr.rectangle([8, 8, 380, 8 + 30 * len(lines) + 6], fill=(0, 0, 0))
     for i, s in enumerate(lines):
         dr.text((16, 12 + 30 * i), s, font=font if i == 0 else font2, fill=(255, 255, 255))
