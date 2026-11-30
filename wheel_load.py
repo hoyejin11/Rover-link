@@ -122,6 +122,7 @@ def main():
             t_on = g.t[i] - a.stall_sec              # 전진이 멈춘 실제 시각
             seg = g[(g.t >= t_on - 3) & (g.t <= t_on + 2)]
             traj.append(pd.Series(seg.n_loaded.to_numpy(), index=np.round(seg.t.to_numpy() - t_on, 2)))
+    import logging; logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -129,17 +130,17 @@ def main():
     for fp in font_manager.findSystemFonts():
         if "malgun" in fp.lower() or "NotoSansCJK" in fp:
             font_manager.fontManager.addfont(fp)
-    plt.rcParams.update({"font.family": ["Malgun Gothic", "Noto Sans CJK KR", "DejaVu Sans"], "axes.unicode_minus": False, "savefig.dpi": 200})
+    plt.rcParams.update({"font.family": ["Malgun Gothic", "DejaVu Sans"], "axes.unicode_minus": False, "savefig.dpi": 200})
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
     bins = np.arange(-0.5, 9.5, 1)
     ax[0].hist(df[drive].n_loaded, bins=bins, density=True, alpha=0.55, color="#8A8F99", label=f"주행 중 (평균 {df[drive].n_loaded.mean():.1f})")
-    ax[0].hist(df[stall].n_loaded, bins=bins, density=True, alpha=0.75, color="#D9541E", label=f"정지 중 (평균 {df[stall].n_loaded.mean():.1f})")
+    ax[0].hist(df[stall].n_loaded, bins=bins, density=True, alpha=0.75, color="#C0392B", label=f"정지 중 (평균 {df[stall].n_loaded.mean():.1f})")
     ax[0].axvline(4, color="#1A1F2B", ls=":", lw=1.2)
     ax[0].set_xlabel("하중을 받는 바퀴 수 n (8개 중)"); ax[0].set_ylabel("시간 비율"); ax[0].set_xticks(range(9))
     ax[0].legend(frameon=False, fontsize=9.5); ax[0].set_title(f"(a) {mode.upper()} 시험 지형: 정지 중 vs 주행 중", loc="left", fontsize=11)
     if traj:
         T_ = pd.concat(traj, axis=1).groupby(level=0).mean().mean(axis=1)
-        ax[1].plot(T_.index, T_.values, color="#D9541E", lw=2.2)
+        ax[1].plot(T_.index, T_.values, color="#C0392B", lw=2.2)
         ax[1].axvline(0, color="#1A1F2B", ls=":", lw=1.2); ax[1].axhline(4, color="#8A8F99", ls="--", lw=1)
         ax[1].set_xlabel("전진이 멈춘 시각 기준 [s]"); ax[1].set_ylabel("n 평균"); ax[1].set_ylim(0, 8.5)
         ax[1].set_title(f"(b) 걸리기 직전·직후 ({len(traj)}건 평균)", loc="left", fontsize=11)

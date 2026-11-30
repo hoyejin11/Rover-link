@@ -134,7 +134,7 @@ if __name__ == "__main__":
     # 롤아웃 길이: 환경당 256 스텝 → 8 코어면 2048 스텝 (약 7 에피소드)
     n_steps = 256
     if a.resume:
-        model = PPO.load(a.resume, env=venv, tensorboard_log=tb_dir)
+        model = PPO.load(a.resume, env=venv, tensorboard_log=tb_dir, seed=a.seed)        
         model.ent_coef = a.ent                       # 이어 학습에서도 지정한 엔트로피 계수를 쓴다
         print(f"resumed from {a.resume}  (ent_coef={a.ent})")
     elif a.widen_from:

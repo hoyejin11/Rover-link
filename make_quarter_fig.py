@@ -1,4 +1,4 @@
-"""
+﻿"""
 λ/4 탈출 설명 그림.
   위: C/λ 수직선. 정지선(기둥) n/2 와 통과 대역 중심 0.75 + n/2. 어느 기둥에서든 λ/4 가면 통과 대역.
   아래: 같은 사인 지형 위에서 C = λ (같은 박자, 둘 다 마루) 와 C = 1.25λ (4분의 1박 어긋남, 하나는 비탈 중간).
@@ -22,7 +22,7 @@ plt.rcParams.update({"font.family": [KFONT, "DejaVu Sans"], "font.size": 9, "axe
 lam = float(sys.argv[1]) if len(sys.argv) > 1 else 20.0
 OUT = "figures/paper"; os.makedirs(OUT, exist_ok=True)
 INK, MUTED, GRID = "#1f1e1c", "#6f6e69", "#d9d7d0"
-ORANGE, BLUE, PALE, SAND = "#d9541e", "#2f6fb3", "#f4f3ef", "#e9e6dc"
+ORANGE, BLUE, PALE, SAND = "#C0392B", "#2f6fb3", "#f4f3ef", "#e9e6dc"
 
 fig = plt.figure(figsize=(16 / 2.54 * 1.45, 9.6 / 2.54 * 1.45))
 gs = fig.add_gridspec(2, 1, height_ratios=[1.0, 0.95], hspace=0.45, left=0.05, right=0.98, top=0.9, bottom=0.08)

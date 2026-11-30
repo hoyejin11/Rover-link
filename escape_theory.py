@@ -19,6 +19,7 @@ r"""정지 사건마다 "이론이 말하는 최소 이동"과 "그 자리의 �
 import argparse, os
 import numpy as np, pandas as pd
 import matplotlib
+import logging; logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
@@ -26,9 +27,9 @@ from matplotlib import font_manager
 for f in font_manager.findSystemFonts():
     if "NotoSansCJK" in f or "malgun" in f.lower():
         font_manager.fontManager.addfont(f)
-plt.rcParams.update({"font.family": ["Malgun Gothic", "Noto Sans CJK KR", "DejaVu Sans"], "font.size": 11,
+plt.rcParams.update({"font.family": ["Malgun Gothic", "DejaVu Sans"], "font.size": 11,
                      "axes.unicode_minus": False, "savefig.dpi": 200})
-ORANGE, BLUE, GREY, INK = "#D9541E", "#2F6FB3", "#8A8F99", "#1A1F2B"
+ORANGE, BLUE, GREY, INK = "#8E44AD", "#2F6FB3", "#8A8F99", "#1A1F2B"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--events", required=True, help="analyze_escapes.py 의 escape_events.csv")
@@ -88,9 +89,10 @@ def ahead_max(c, w):
     return np.lib.stride_tricks.sliding_window_view(pad, n + 1).max(axis=1)
 
 
-def barrier_map(z):
+def barrier_map(z, window):
     hw = wheel_center_curve(z)
-    return np.array([ahead_max(climb_deg(body_height(hw, C)), a.window) for C in CS])   # [len(CS), len(XS)]
+    CL = np.array([climb_deg(body_height(hw, C)) for C in CS])            # [len(CS), len(XS)]
+    return np.array([ahead_max(cl, window) for cl in CL])
 
 
 def bands(stall_bool):
@@ -110,29 +112,40 @@ def bands(stall_bool):
 ev = pd.read_csv(a.events)
 ev = ev[(ev.run == "적응 정책") & (ev["mode"].astype(str).str.lower() == "1d")].copy()
 ro = pd.read_csv(a.rollout)
-Bcache = {}
-for seed in sorted(ev.seed.unique()):
-    Bcache[int(seed)] = barrier_map(TR.fbm_z(XS, seed=int(seed), lam0=a.lam0, rms_deg=a.rms))
+Z = {int(sd): TR.fbm_z(XS, seed=int(sd), lam0=a.lam0, rms_deg=a.rms) for sd in sorted(ev.seed.unique())}
+# 사건별 (seed, 시작 x 인덱스 기준값, C 인덱스) 미리 계산
+_on = []
+for _, e in ev.iterrows():
+    g = ro[ro.seed == e.seed]; r_on = g.iloc[(g.t - e.t_on).abs().argmin()]
+    _on.append((int(e.seed), -a.C0 / 100 / 2 - r_on.xA / 100, int(np.argmin(np.abs(CS - e.C_onset / 100)))))
 
 
-def stall_agreement(shift_cm):
-    """xshift 를 줬을 때 '시작 자리가 모델 정지'인 비율 (좌표 규약 점검용)"""
+def build(window):
+    return {sd: barrier_map(z, window) for sd, z in Z.items()}
+
+
+def stall_agreement(Bc, shift_cm):
+    """xshift 를 줬을 때 '시작 자리가 모델 정지'인 비율 (좌표 규약·창 폭 점검용)"""
     hit = []
-    for _, e in ev.iterrows():
-        g = ro[ro.seed == e.seed]; r_on = g.iloc[(g.t - e.t_on).abs().argmin()]
-        x0 = -a.C0 / 100 / 2 - r_on.xA / 100 + shift_cm / 100
-        ix = int(np.clip(np.searchsorted(XS, x0), 0, len(XS) - 1))
-        ic = int(np.argmin(np.abs(CS - e.C_onset / 100)))
-        hit.append(Bcache[int(e.seed)][ic, ix] > a.thresh)
+    for sd, x0, ic in _on:
+        ix = int(np.clip(np.searchsorted(XS, x0 + shift_cm / 100), 0, len(XS) - 1))
+        hit.append(Bc[sd][ic, ix] > a.thresh)
     return float(np.mean(hit))
 
 
 if a.scan:
-    sc = {sh: stall_agreement(sh) for sh in range(-10, 11)}
-    best = max(sc, key=sc.get)
-    print("xshift 스캔 (cm → 모델 정지 일치율):", " ".join(f"{k:+d}:{100 * v:.0f}%" for k, v in sc.items()))
-    print(f"→ xshift = {best:+d} cm 사용")
-    a.xshift = float(best)
+    best = (None, None, -1.0)
+    for w in (0.03, 0.06, 0.10, 0.15, 0.20):
+        Bc = build(w)
+        sc = {sh: stall_agreement(Bc, sh) for sh in range(-10, 11, 1)}
+        sh = max(sc, key=sc.get)
+        print(f"창 {w * 100:4.0f} cm: 최적 xshift {sh:+d} cm, 모델 정지 일치율 {100 * sc[sh]:.0f}%   "
+              f"(xshift 0: {100 * sc[0]:.0f}%)")
+        if sc[sh] > best[2]:
+            best = (w, sh, sc[sh])
+    a.window, a.xshift = best[0], float(best[1])
+    print(f"→ 창 {a.window * 100:.0f} cm, xshift {a.xshift:+.0f} cm 사용")
+Bcache = build(a.window)
 
 rows = []
 for k, e in ev.iterrows():
@@ -170,10 +183,13 @@ for k, e in ev.iterrows():
 df = pd.DataFrame(rows)
 df.to_csv(os.path.join(a.out, "escape_theory_1D.csv"), index=False)
 ok = df[df.escaped]
-v = ok.dropna(subset=["pred_shift"])
 print(f"정지 사건 {len(df)}건 (탈출 {len(ok)}건)")
-print(f"모델이 '정지'라고 보는 시작 자리 비율       : {100 * df.model_stall_at_onset.mean():.0f}%")
-print(f"탈출 시점의 C_escape 가 모델 통과 대역인 비율 : {100 * ok.model_pass_at_escape.mean():.0f}%")
+print(f"시작 자리 B 중앙값 {df.B_onset.median():.1f}°  (문턱 {a.thresh:.0f}°)")
+print(f"모델이 '정지'라고 보는 시작 자리 비율       : {100 * df.model_stall_at_onset.mean():.0f}%  ← 아래 통계는 이 사건들만")
+base = np.mean([(Bcache[sd][:, int(np.clip(np.searchsorted(XS, x0 + a.xshift / 100), 0, len(XS) - 1))] <= a.thresh).mean() for sd, x0, _ in _on])
+print(f"탈출 시점의 C_escape 가 모델 통과 대역인 비율 : {100 * ok.model_pass_at_escape.mean():.0f}%  (기준: 그 자리들에서 C 전체 중 통과 대역 비율 {100 * base:.0f}%)")
+ok = ok[ok.model_stall_at_onset]
+v = ok.dropna(subset=["pred_shift"])
 print(f"예측 최소 이동 중앙값 {v.pred_shift.median():.1f} cm  vs  실측 |ΔC| 중앙값 {v.absdC.median():.1f} cm")
 print(f"실측이 예측의 ±2 cm 안: {100 * ((v.absdC - v.pred_shift).abs() <= 2).mean():.0f}%,  실측 ≥ 예측 : {100 * (v.absdC >= v.pred_shift - 0.5).mean():.0f}%")
 d = v[(v.pred_dir != 0) & (v.meas_dir != 0)]

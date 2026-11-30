@@ -8,6 +8,7 @@ r"""포스터용 탈출 해부 2칸 그림 (|ΔC| 분포, 쓸기 횟수). analyz
 import argparse
 import numpy as np, pandas as pd
 import matplotlib
+import logging; logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
@@ -15,9 +16,9 @@ from matplotlib import font_manager
 for f in font_manager.findSystemFonts():
     if "NotoSansCJK" in f or "malgun" in f.lower():
         font_manager.fontManager.addfont(f)
-plt.rcParams.update({"font.family": ["Malgun Gothic", "Noto Sans CJK KR", "DejaVu Sans"], "font.size": 12.5,
+plt.rcParams.update({"font.family": ["Malgun Gothic", "DejaVu Sans"], "font.size": 12.5,
                      "axes.unicode_minus": False, "savefig.dpi": 220})
-ORANGE, BLUE, GREY, INK = "#D9541E", "#2F6FB3", "#8A8F99", "#1A1F2B"
+ORANGE, BLUE, GREY, INK = "#8E44AD", "#2F6FB3", "#8A8F99", "#1A1F2B"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("events", help="escape_events.csv")

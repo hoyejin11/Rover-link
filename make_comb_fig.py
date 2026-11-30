@@ -1,4 +1,4 @@
-"""
+﻿"""
 λ = 20 cm 사인 지형 고정 C 스윕(results/rover_g9.81_lam20_v3.csv)에서 '빗살(comb)' 그림을 그린다.
     python make_comb_fig.py [csv]   → figures/paper/fig_comb_lam20.png
 위: C 축을 따라 15 s 환산 주행 거리를 색 띠로 (정지 = 주황, 통과 = 파랑), 예측 정지선 C/λ = n/2 과 통과 대역 중심 0.75 + n/2 표시.
@@ -24,7 +24,7 @@ plt.rcParams.update({"font.family": [KFONT, "DejaVu Sans"], "font.size": 9, "axe
 CSV = sys.argv[1] if len(sys.argv) > 1 else "results/rover_g9.81_lam20_v3.csv"
 OUT = "figures/paper"; os.makedirs(OUT, exist_ok=True)
 INK, MUTED, GRID = "#1f1e1c", "#6f6e69", "#d9d7d0"
-ORANGE, BLUE, PALE = "#d9541e", "#2f6fb3", "#f4f3ef"
+ORANGE, BLUE, PALE = "#C0392B", "#2f6fb3", "#f4f3ef"
 
 df = pd.read_csv(CSV).sort_values("C_cm")
 lam = float(df.lam_cm.iloc[0]); amp = float(df.amp_cm.iloc[0]); T = float(df.T_sim.iloc[0])
@@ -39,7 +39,7 @@ gs = fig.add_gridspec(2, 2, width_ratios=[2.6, 1.0], height_ratios=[0.55, 1.0], 
 
 # ── 위: 색 띠 ───────────────────────────────────────────────────────────
 ax0 = fig.add_subplot(gs[0, 0])
-cmap = LinearSegmentedColormap.from_list("sp", [ORANGE, "#f6d7c8", "#cfe0f3", BLUE])
+cmap = LinearSegmentedColormap.from_list("sp", [ORANGE, "#F2C9C5", "#cfe0f3", BLUE])
 norm = Normalize(0, max(dist15.max(), 1))
 for c, d, s in zip(C, dist15, stuck):
     ax0.add_patch(plt.Rectangle((c - 1, 0), 2, 1, color=cmap(norm(d)), lw=0))

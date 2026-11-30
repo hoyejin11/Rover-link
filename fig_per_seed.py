@@ -19,6 +19,7 @@ import argparse, os
 import numpy as np
 import pandas as pd
 import matplotlib
+import logging; logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
@@ -29,7 +30,7 @@ for f in font_manager.findSystemFonts():
 _names = {f.name for f in font_manager.fontManager.ttflist}
 KF = next((n for n in ["Malgun Gothic", "Noto Sans CJK KR", "NanumGothic"] if n in _names), "DejaVu Sans")
 plt.rcParams.update({"font.family": [KF, "DejaVu Sans"], "font.size": 11, "axes.unicode_minus": False, "savefig.dpi": 220})
-ORANGE, BLUE, GREY, LIGHT, INK = "#D9541E", "#2F6FB3", "#8A8F99", "#9DB7D8", "#1A1F2B"
+ORANGE, BLUE, GREY, LIGHT, INK = "#8E44AD", "#2F6FB3", "#8A8F99", "#9DB7D8", "#1A1F2B"
 
 
 def main():

@@ -11,6 +11,7 @@ import argparse
 import numpy as np
 import pandas as pd
 import matplotlib
+import logging; logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
@@ -18,9 +19,9 @@ from matplotlib import font_manager
 for f in font_manager.findSystemFonts():
     if "NotoSansCJK" in f or "malgun" in f.lower():
         font_manager.fontManager.addfont(f)
-plt.rcParams.update({"font.family": ["Malgun Gothic", "Noto Sans CJK KR", "DejaVu Sans"], "font.size": 11,
+plt.rcParams.update({"font.family": ["Malgun Gothic", "DejaVu Sans"], "font.size": 11,
                      "axes.unicode_minus": False, "savefig.dpi": 200})
-ORANGE, GREY, BLUE, INK, LIGHT = "#D9541E", "#8A8F99", "#2F6FB3", "#1A1F2B", "#F3D9CC"
+ORANGE, GREY, BLUE, INK, LIGHT = "#8E44AD", "#8A8F99", "#2F6FB3", "#1A1F2B", "#E8D5F0"
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--policy", required=True, help="적응 정책 롤아웃 CSV")
