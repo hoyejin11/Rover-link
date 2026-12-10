@@ -1,4 +1,4 @@
-# luna-link
+# Rover-link
 
 **가변 링크로 연결된 소형 로봇의 월면 탐사: IMU 스펙트럼 지각과 강화학습 기반 적응**
 *Small Robots Connected by a Variable-Length Link for Lunar Surface Exploration: IMU Spectral Perception and Reinforcement Learning-Based Adaptation*
