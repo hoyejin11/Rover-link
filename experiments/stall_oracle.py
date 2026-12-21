@@ -17,6 +17,8 @@ C 를 최대 속도로 전 범위 쓸어 본다 (가까운 경계 → 먼 경계
          "탈출을 배웠는가"의 직접 시험. 오라클 모드는 "지형이 풀 수 있는 정지인가"의 시험이라 둘을 같이 본다.)
 결과: results/stall_oracle_<tag>_<terrain>_<seeds>.csv (정지 하나가 한 줄), --policy_only 는 results/stall_policyonly_*.csv
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os, csv, time
 import numpy as np
 

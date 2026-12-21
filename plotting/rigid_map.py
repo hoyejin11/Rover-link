@@ -10,6 +10,8 @@ r"""점질량 모형 · 강체 모형 · 실험(고정 C 전수 탐색)을 같�
 세 칸 모두 "정지"(15 s 주행 5 cm 미만)를 주황으로 칠하고 C = (k/2)·λ 선을 긋는다 (정수 실선, 반정수 파선).
 가로 λ, 세로 C (원고 그림 5 와 같은 방향).
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, glob
 import numpy as np
 import pandas as pd

@@ -7,6 +7,8 @@
 입력: scripts/log_rollouts.py 출력 CSV (mode, seed, t, xA, xB, x_pair, C_target, C_actual, stall_time, pitch, link_force).
 코스 끝에 먼저 닿은 에피소드는 60초 전에 끝나므로, 그 뒤 시간은 마지막 거리로 채워서 그린다.
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse
 import numpy as np
 import pandas as pd

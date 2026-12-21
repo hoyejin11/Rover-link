@@ -5,6 +5,8 @@
   figS_sine.png      사인 λ = 20 cm에서 고정 C = 26 cm(통과) 대 30 cm(정지, 점질량 모형은 통과로 예측)
     python make_flow_figs.py
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import os
 import sys
 os.environ.setdefault("MUJOCO_GL", "egl" if sys.platform.startswith("linux") else "glfw")   # 윈도우·맥은 glfw

@@ -20,6 +20,8 @@ single_sim.SingleSim 을 그대로 쓰고, 토크는 rover_model.GEAR 에 배수
 필요 패키지: pip install imageio imageio-ffmpeg pillow
 영상이 안 만들어지면:  $env:MUJOCO_GL="egl"  (또는 "osmesa") 후 다시 실행.
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse
 import numpy as np
 import mujoco

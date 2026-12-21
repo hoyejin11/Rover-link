@@ -24,6 +24,8 @@ C*(λ) 표
 
 출력: results/estimator_*.csv, figures/estimator_lambda.png, figures/estimator_2x2.png, figures/estimator_trace_*.png
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os, csv, time
 import numpy as np
 

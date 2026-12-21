@@ -18,6 +18,8 @@ eval_policy.py 와 같은 조건(terrain, seeds=[seed], rms 22°, lam0 0.25, T 1
   pitch      : 피치각 [deg]
   link_force : 링크 힘 [N]
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, csv, os
 import numpy as np
 import lunar_env as L

@@ -11,6 +11,8 @@ Windows 에서 GPU 없이 돌리려면 MUJOCO_GL 설정이 필요 없을 수 있
 안 되면:  set MUJOCO_GL=egl   또는  set MUJOCO_GL=osmesa  후 다시 실행.
 필요 패키지: pip install imageio imageio-ffmpeg pillow
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os
 import numpy as np
 import mujoco, imageio

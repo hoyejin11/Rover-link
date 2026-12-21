@@ -16,6 +16,8 @@ r"""정지 사건마다 "이론이 말하는 최소 이동"과 "그 자리의 �
 
 주의: 1D 지형만 다룬다 (2D 는 두 로버의 y 가 달라 단면이 두 개 필요). --mode 2d 는 거부한다.
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os
 import numpy as np, pandas as pd
 import matplotlib

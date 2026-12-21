@@ -4,6 +4,8 @@
   figA2_traj.png     4.6절: 2D FBM 위에서 본 15 s 궤적 (쌍, 한 대 조향 없음, 한 대 방향 유지)
     python make_split_figs.py
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import os
 import sys
 os.environ.setdefault("MUJOCO_GL", "egl" if sys.platform.startswith("linux") else "glfw")   # 윈도우·맥은 glfw

@@ -15,6 +15,8 @@ eval_policy.py 가 남긴 두 파일을 그대로 읽는다.
      · 집계판: 평균끼리 계산 (원고의 86%)
      · seed별: 분모(오라클 − 최선 고정)가 5 cm 미만이면 불안정하므로 제외하고 중앙값으로 요약
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os
 import numpy as np
 import pandas as pd

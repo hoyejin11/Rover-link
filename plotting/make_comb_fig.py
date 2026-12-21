@@ -4,6 +4,8 @@
 위: C 축을 따라 15 s 환산 주행 거리를 색 띠로 (정지 = 주황, 통과 = 파랑), 예측 정지선 C/λ = n/2 과 통과 대역 중심 0.75 + n/2 표시.
 아래: 같은 데이터를 막대로. 오른쪽: 정지 대역 / 통과 대역 / λ/4 탈출 설명 (원고 2.2절 표현 그대로).
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import sys, os
 import numpy as np
 import pandas as pd

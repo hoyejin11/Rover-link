@@ -2,6 +2,8 @@
 표 3(학습 단계별 결과)과 표 4(쌍 대 한 대)를 고해상도 PNG 로 만든다. 한글 표 대신 그림으로 넣을 때 쓴다.
     python make_table_figs.py   → figures/paper/table3_stages.png, table4_single.png
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import os
 import matplotlib
 matplotlib.use("Agg")

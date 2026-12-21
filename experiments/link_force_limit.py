@@ -17,6 +17,8 @@ r"""링크 힘 상한을 낮춰도 같은 정책이 빠져나오는가?  ("링�
 저장소 루트에서 실행 (lunar_env.py, rover_dyn.py, analyze_escapes.py 와 같은 자리).
 참고: 로버 한 대 바퀴 추진력 최대 4τ/r = 5.5 N, 쌍 무게 11.1 N.  3 N 은 추진력의 절반, 1 N 은 1/5.
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, csv, os
 import numpy as np
 import pandas as pd

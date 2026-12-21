@@ -21,6 +21,8 @@
 출력  results/single_<terrain>_rms<..>_<lo>-<hi>_C0<..>[_steer<K>][_T<T>].csv
       seed, dist_cm, outcome(time/flipped/off_course/edge), stuck_end, t_last_prog_s, ymax_m
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os, csv, time
 import numpy as np
 

@@ -27,6 +27,8 @@ IMU 피치각으로 지형 스펙트럼을 추정할 수 있는가 — 측정 �
 주의: 지형은 x = ±4 m 범위만 있다. 로버가 -x 로 가므로 400 cm 넘게 주행하면
       지형 끝에서 떨어진다. 그래서 T_END 를 25초 이하로 둔다.
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os
 import numpy as np
 import mujoco

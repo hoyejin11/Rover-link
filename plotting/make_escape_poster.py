@@ -5,6 +5,8 @@ r"""포스터용 탈출 해부 2칸 그림 (|ΔC| 분포, 쓸기 횟수). analyz
   python make_escape_poster.py figures\poster\escape_events.csv --mode 1d --out figures\poster\fig_escape_poster_1D.png
   --mode all 이면 1D+2D 합산.
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse
 import numpy as np, pandas as pd
 import matplotlib

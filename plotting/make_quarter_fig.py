@@ -4,6 +4,8 @@
   아래: 같은 사인 지형 위에서 C = λ (같은 박자, 둘 다 마루) 와 C = 1.25λ (4분의 1박 어긋남, 하나는 비탈 중간).
     python make_quarter_fig.py [lam_cm]   → figures/paper/fig_quarter_escape.png
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import sys, os
 import numpy as np
 import matplotlib

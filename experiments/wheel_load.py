@@ -13,6 +13,8 @@ r"""하중을 받는 바퀴 수 n 을 매 순간 재서, 정지 중과 주행 �
 바퀴 하나가 "하중을 받는다" = 수직 접촉력 > --thr (기본 0.3 N, 쌍 무게 11.1 N 의 약 3%).
 저장소 루트에서 실행.
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, csv, os
 import numpy as np
 import pandas as pd

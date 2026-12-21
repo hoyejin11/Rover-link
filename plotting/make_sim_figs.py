@@ -3,6 +3,8 @@
   먼저 궤적:  python sim_traces.py --seeds 3016 --T 60 ; python sim_traces.py --seeds 3000 --T 60 --kinds stall4,spec
   python make_sim_figs.py            → figures/paper/figA_setup.png, figB_escape.png
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import os
 import sys
 os.environ.setdefault("MUJOCO_GL", "egl" if sys.platform.startswith("linux") else "glfw")   # 윈도우·맥은 glfw

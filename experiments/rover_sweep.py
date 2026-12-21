@@ -6,6 +6,8 @@
     python rover_sweep.py --modes 0.20:0.05:0,0.10:0.025:0 --tag _m2    # 2배조파 추가
 결과: results/rover_g{G}_lam{LAM}{tag}.csv  또는  results/rover_g{G}_modes{...}{tag}.csv
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os, csv, time
 import numpy as np
 import mujoco

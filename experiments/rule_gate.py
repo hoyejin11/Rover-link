@@ -19,6 +19,8 @@ PPO 를 돌리기 전에 반드시 통과해야 하는 관문입니다. 두 가�
     python rule_gate.py --T 25          # 더 길게
     python rule_gate.py --jobs 1
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os, csv, time, itertools
 import numpy as np
 import mujoco

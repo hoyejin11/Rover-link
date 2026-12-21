@@ -31,6 +31,8 @@ FBM 지형에서  IMU 스펙트럼 → 장벽(포텐셜) 지도 → C  연결 �
     figures/potential_detail_<seed>.png            한 seed: 지형 / 장벽 지도 + RL C(x) / IMU vs 지형 스펙트럼 / 예측 vs 측정
     figures/potential_summary.png                  전체: 예측 vs 측정, RL C vs oracle C, 장벽 비교, σ_eff(C)
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os, csv, time
 import numpy as np
 

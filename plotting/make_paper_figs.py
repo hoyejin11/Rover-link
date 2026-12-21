@@ -6,6 +6,8 @@
   fig4_friction.png  마찰에 따른 주행 거리
     python make_paper_figs.py   → figures/paper/
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import os, csv
 import numpy as np
 import matplotlib

@@ -15,6 +15,8 @@
 
 고정 C 전수 탐색(C*)은 모델과 무관하므로 results/cstar_amp<..>.csv 에 캐시된다.
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os, csv, time
 import numpy as np
 

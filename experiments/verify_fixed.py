@@ -11,6 +11,8 @@ RL 로 넘어가기 전의 관문입니다. 연결 방식을 weld 제약에서 s
 측정 규약은 rover_sweep.py 와 글자 단위로 같습니다.
   정착 1.0초 → 25초(지구 기준) 주행 → 0.5초마다 제자리 판정(문턱 2mm, g 에 비례)
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os, csv, time
 import numpy as np
 import mujoco

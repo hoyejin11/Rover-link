@@ -2,6 +2,8 @@ r"""wheel_load.py 가 남긴 CSV 로 그림만 다시 그린다 (시뮬레이션
     python wheel_load_plot.py results\wheel_load\wheel_load_1d.csv --out figures\poster\fig_wheel_load_1d.png
     python wheel_load_plot.py results\wheel_load\wheel_load_2d.csv --out figures\poster\fig_wheel_load_2d.png
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, numpy as np, pandas as pd
 import logging; logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
 import matplotlib; matplotlib.use("Agg")

@@ -4,6 +4,8 @@
 출력: results/traces/<kind>_<seed>.npz  (t, xA, yA, xB, yB, C, dist)
   kind = stall4 (최종), spec (3차), single, single_steer
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os, sys
 import numpy as np
 p = argparse.ArgumentParser()

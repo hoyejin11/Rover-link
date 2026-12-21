@@ -19,6 +19,8 @@
   쓸기 횟수  : 구간 내 실제 C 가 1 cm 이상 되돌아온 횟수 + 1 (1 cm 이상 움직였다면), 거의 안 움직였으면 0
                (목표 C 가 아니라 실제 C 로 센다. 목표 C 는 포화 출력으로 18↔44 를 튀어 잡음이 많다)
 """
+import sys as _sys, pathlib as _pl  # tidy_repo: 저장소 루트의 모듈을 찾게 한다
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))
 import argparse, os
 import numpy as np
 import pandas as pd
